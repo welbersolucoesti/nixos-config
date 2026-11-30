@@ -20,9 +20,12 @@ let
     ${restoreList} org.gnome.settings-daemon.plugins.media-keys custom-keybindings ${lib.escapeShellArgs shortcutPaths} || status=1
     exit "$status"
   '';
-  keyboardSettings."org/gnome/desktop/peripherals/keyboard" = {
-    remember-numlock-state = true;
-    numlock-state = true;
+  sharedSettings = {
+    "org/gnome/desktop/peripherals/keyboard" = {
+      remember-numlock-state = true;
+      numlock-state = true;
+    };
+    "org/gnome/settings-daemon/plugins/power".sleep-inactive-ac-timeout = lib.gvariant.mkInt32 0;
   };
 in
 {
@@ -46,7 +49,7 @@ in
     programs.dconf.profiles.user.databases = [
       {
         lockAll = true;
-        settings = keyboardSettings // {
+        settings = sharedSettings // {
           "org/gnome/desktop/interface" = {
             color-scheme = "prefer-dark";
             accent-color = "blue";
@@ -97,7 +100,7 @@ in
         settings."${mediaKeys}".custom-keybindings = shortcutPaths;
       }
     ];
-    programs.dconf.profiles.gdm.databases = lib.mkBefore [ { lockAll = true; settings = keyboardSettings; } ];
+    programs.dconf.profiles.gdm.databases = lib.mkBefore [ { lockAll = true; settings = sharedSettings; } ];
 
     environment.etc = {
       "xdg/autostart/noir-preferences.desktop".text = ''

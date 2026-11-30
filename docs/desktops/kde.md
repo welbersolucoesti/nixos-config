@@ -6,6 +6,8 @@
 
 O perfil combina a aparência Breeze com dois painéis flutuantes. O superior reúne navegação e indicadores da sessão. O inferior agrupa aplicativos fixados e janelas.
 
+O perfil inclui o KCalc e desativa a suspensão por inatividade na tomada pelo perfil AC do PowerDevil. A suspensão manual e os perfis de bateria seguem as configurações do Plasma.
+
 ## Sessão gráfica
 
 O Noir habilita Plasma 6 e SDDM, o gerenciador de login. Selecione a sessão Wayland na tela de login quando estiver disponível. A avaliação rejeita sessões e gerenciadores de login incompatíveis com o perfil. Por padrão do Noir, cada login inicia uma sessão vazia, com os aplicativos de início automático ainda disponíveis. [Módulo do perfil](../../core/desktops/kde.nix)

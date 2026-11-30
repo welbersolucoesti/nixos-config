@@ -3,6 +3,9 @@
 let
   background = "com.system76.CosmicBackground/v1";
   theme = "com.system76.CosmicTheme.Mode/v1";
+  greeterUser = config.users.users.cosmic-greeter;
+  greeterConfig = "${greeterUser.home}/.config";
+  greeterComp = "${greeterConfig}/cosmic/com.system76.CosmicComp";
   terminal = "${lib.getExe pkgs.cosmic-term} -e /run/current-system/sw/bin/noir-session";
   managed = {
     "${background}/all" = ''
@@ -16,6 +19,8 @@ let
     "${background}/same-on-all" = "true";
     "${theme}/auto_switch" = "false";
     "${theme}/is_dark" = "true";
+    "com.system76.CosmicIdle/v1/suspend_on_ac_time" = "None";
+    "com.system76.CosmicPanel.Dock/v1/autohide" = "OnOverlap";
   };
   shortcutDefaults = "share/cosmic/com.system76.CosmicSettings.Shortcuts/v1/defaults";
   # O compositor combina os padrões com a lista pessoal de atalhos.
@@ -104,6 +109,20 @@ in
     services.displayManager.defaultSession = "cosmic";
     environment.cosmic.excludePackages = [ pkgs.cosmic-store ];
 
+    # O compositor do greeter lê a configuração da própria conta de serviço.
+    systemd.tmpfiles.settings.noir-cosmic-greeter =
+      lib.genAttrs [ greeterConfig "${greeterConfig}/cosmic" greeterComp "${greeterComp}/v1" ] (_: {
+        d = {
+          inherit (greeterUser) group;
+          user = greeterUser.name;
+          mode = "0750";
+        };
+      })
+      // {
+        "${greeterComp}/v1/keyboard_config"."L+".argument =
+          toString (pkgs.writeText "noir-cosmic-greeter-keyboard.ron" "(numlock_state: BootOn,)");
+      };
+
     services.pipewire.enable = lib.mkDefault true;
     services.pipewire.pulse.enable = lib.mkDefault true;
     services.printing.enable = lib.mkDefault true;
@@ -120,6 +139,8 @@ in
     };
 
     environment.systemPackages = [
+      pkgs.cosmic-ext-calculator
+      pkgs.cosmic-ext-tweaks
       (lib.hiPrio defaults)
       (lib.hiPrio favorites)
       (pkgs.writeTextDir "share/applications/noir-configurator.desktop" ''

@@ -6,6 +6,8 @@
 
 O perfil conserva a navegação do GNOME Shell e acrescenta um dock de acesso aos aplicativos, integração de bandeja e histórico da área de transferência.
 
+O conjunto nativo do GNOME inclui a Calculadora. O Noir desativa a suspensão por inatividade na tomada na sessão e no GDM. A suspensão manual e o comportamento em bateria seguem as configurações do GNOME.
+
 ## Sessão gráfica
 
 O Noir configura GNOME em Wayland com GDM, o gerenciador de login, e sessão padrão `gnome`. A avaliação rejeita sessões e gerenciadores de login incompatíveis com o perfil. [Módulo do perfil](../../core/desktops/gnome.nix)
