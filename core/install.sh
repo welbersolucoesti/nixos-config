@@ -564,12 +564,13 @@ validate_machine_desktop() {
 
 choose_desktop() {
   local selection
-  selection=$(ui_choose 'Escolha a interface do sistema.' 'KDE Plasma' 'GNOME' 'Sem interface gráfica (TTY)') ||
+  selection=$(ui_choose 'Escolha a interface do sistema.' 'KDE Plasma' 'GNOME' 'COSMIC' 'Sem interface gráfica (TTY)') ||
     return "$?"
   case $selection in
     1) printf 'kde\n' ;;
     2) printf 'gnome\n' ;;
-    3) printf 'null\n' ;;
+    3) printf 'cosmic\n' ;;
+    4) printf 'null\n' ;;
     *) die 'Opção de interface inválida.' ;;
   esac
 }
@@ -584,6 +585,7 @@ desktop_label() {
   case $1 in
     kde) printf 'KDE Plasma\n' ;;
     gnome) printf 'GNOME\n' ;;
+    cosmic) printf 'COSMIC\n' ;;
     null) printf 'Sem interface gráfica (TTY)\n' ;;
     absent) printf 'não informada (chave desktop ausente)\n' ;;
   esac

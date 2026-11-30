@@ -101,7 +101,7 @@ readlink -f /nix/var/nix/profiles/system
 
 Confira o registro do Noir e, conforme a falha, o journal da máquina. O proprietário decide qualquer ação posterior a partir desse estado.
 
-Se o perfil for **Sem interface gráfica (TTY)**, o login ocorre pelo console de texto. Quando a tela de login de KDE Plasma ou GNOME falhar, use um [TTY disponível](installation.md#acessar-um-tty). O comando `systemctl status display-manager.service` ajuda a verificar se o serviço iniciou.
+Se o perfil for **Sem interface gráfica (TTY)**, o login ocorre pelo console de texto. Se a tela de login de um perfil gráfico falhar, use um [TTY disponível](installation.md#acessar-um-tty). O comando `systemctl status display-manager.service` ajuda a verificar se o serviço iniciou. Na COSMIC, esse alias aponta para `greetd.service`.
 
 ## Gerações do NixOS
 

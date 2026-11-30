@@ -17,7 +17,7 @@ let
       {
         options = {
           desktop = mkOption {
-            type = types.nullOr (types.enum [ "kde" "gnome" ]);
+            type = types.nullOr (types.enum [ "kde" "gnome" "cosmic" ]);
             default = null;
           };
         } // lib.optionalAttrs (!desktopOnly) {

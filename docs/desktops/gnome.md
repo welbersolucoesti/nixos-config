@@ -77,4 +77,4 @@ No fork, altere `intellihide` em [`gnome.nix`](../../core/desktops/gnome.nix) pa
 2. **Conta com preferências.** Confira a preservação de atalhos adicionais e a reaplicação dos itens gerenciados no login.
 3. **Autenticação e ambiente.** Confira bloqueio, retorno à sessão, NumLock, áudio e área de transferência. O modo escuro do Chrome no primeiro login ainda depende de homologação.
 
-Anterior: [KDE Plasma](kde.md) · [Índice dos perfis](../README.md#ambientes-gráficos)
+[KDE Plasma](kde.md) · [Índice dos perfis](../README.md#ambientes-gráficos) · [COSMIC](cosmic.md)

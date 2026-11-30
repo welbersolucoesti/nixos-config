@@ -76,7 +76,7 @@ O rebuild usa a configuração publicada. Somente a verificação da escolha gr�
 | [`core/services/`](../core/services/) | Serviços comuns e serviços de libvirt e Podman, condicionados à virtualização. |
 | [`core/system/`](../core/system/) | Política de pacotes, fontes, ZRAM e manutenção do Nix. |
 | [`core/optional/`](../core/optional/) | Agendamento, composição do conjunto de virtualização, pacote do Codex CLI e adaptação do tema Zsh. |
-| [`core/desktops/`](../core/desktops/) | Perfis KDE Plasma e GNOME e seus recursos auxiliares. |
+| [`core/desktops/`](../core/desktops/) | Perfis KDE Plasma, GNOME e COSMIC, seus recursos auxiliares e a [validação central de sessões e gerenciadores de login](../core/desktops/selection.nix). |
 | [`core/wallpapers/`](../core/wallpapers/) | Imagens disponíveis para a preferência declarativa de wallpaper. |
 
 ## Fluxo de preferências

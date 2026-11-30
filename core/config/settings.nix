@@ -10,7 +10,7 @@ let
 in
 {
   options.personalConfig = {
-    desktop = readOnly (types.nullOr (types.enum [ "kde" "gnome" ]));
+    desktop = readOnly (types.nullOr (types.enum [ "kde" "gnome" "cosmic" ]));
     wallpaper = readOnly types.path;
     cron.enable = readOnly types.bool;
     virtualization.enable = readOnly types.bool;
@@ -21,7 +21,7 @@ in
   config.personalConfig = {
     desktop =
       assert lib.assertMsg (choices ? desktop)
-        "A escolha gráfica ainda não foi registrada. Defina desktop em settings.json como kde, gnome ou null para Sem interface gráfica (TTY).";
+        "A escolha gráfica ainda não foi registrada. Defina desktop em settings.json como kde, gnome, cosmic ou null para Sem interface gráfica (TTY).";
       values.desktop;
     inherit (values) zsh;
     wallpaper = builtins.path {

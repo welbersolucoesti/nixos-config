@@ -16,7 +16,7 @@ Para alterar a autoria de commits depois da primeira publicação, use a configu
 
 | Chave | Valores e padrão |
 | --- | --- |
-| `desktop` | `"kde"`, `"gnome"` ou `null`. O modelo omite a chave para permitir a seleção inicial. |
+| `desktop` | `"kde"`, `"gnome"`, `"cosmic"` ou `null`. O modelo omite a chave para permitir a seleção inicial. |
 | `wallpaper` | Nome de um arquivo regular em [`core/wallpapers/`](../core/wallpapers/). O padrão é `nixos-001.png`. |
 | `optionals.cron` | Booleano, com padrão `false`. |
 | `optionals.virtualization` | Booleano, com padrão `false`. |
@@ -50,7 +50,7 @@ As escolhas em `settings.json` pertencem ao Noir. Aplicativos e ambientes gráfi
 | Editável pela conta | A interface do aplicativo grava a escolha pessoal quando a chave admite alteração. |
 | Padrão inicial | O perfil fornece um valor ou layout para contas que ainda não têm estado correspondente. |
 | Valor bloqueado | A chave gerenciada prevalece durante a sessão, como em configurações dconf com bloqueio ativo. |
-| Configuração reaplicada | Uma rotina de sessão volta a configurar o valor em um momento definido, como o papel de parede no início do Plasma ou a lista de atalhos personalizados no login do GNOME. |
+| Configuração reaplicada | Uma rotina de sessão volta a configurar o valor em um momento definido, como o papel de parede no início do Plasma e da COSMIC ou a lista de atalhos personalizados no login do GNOME. |
 
 As páginas dos [perfis](README.md#ambientes-gráficos) descrevem exemplos dessas diferenças. Para mudar o que um perfil define ou reaplica, consulte [personalização do fork](customization.md#modificar-perfis-gráficos).
 
@@ -60,7 +60,7 @@ As páginas dos [perfis](README.md#ambientes-gráficos) descrevem exemplos dessa
 | --- | --- |
 | Arquivo ausente ou objeto válido sem `desktop`, como `{}` | A escolha ainda não foi registrada. Na primeira publicação, o Noir solicita a escolha. A configuração NixOS exige que a chave esteja registrada. |
 | `"desktop": null` | **Sem interface gráfica (TTY)**. Os módulos comuns continuam disponíveis em console de texto. A avaliação rejeita sessões gráficas, gerenciadores de login gráfico e o Xorg habilitado como servidor do sistema. |
-| `"desktop": "kde"` ou `"desktop": "gnome"` | KDE Plasma ou GNOME, respectivamente. A sessão e o gerenciador de login devem corresponder ao perfil escolhido. |
+| `"desktop": "kde"`, `"desktop": "gnome"` ou `"desktop": "cosmic"` | KDE Plasma, GNOME ou COSMIC, respectivamente. A sessão e o gerenciador de login devem corresponder ao perfil escolhido. |
 | `desktop` com um valor fora do esquema | A leitura falha. |
 | Arquivo com zero bytes ou JSON inválido | A leitura falha. |
 

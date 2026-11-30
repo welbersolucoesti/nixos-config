@@ -1,8 +1,8 @@
 # Noir · Configuração declarativa para NixOS
 
-O Noir configura uma estação NixOS de desenvolvimento com aplicativos, serviços e perfis para KDE Plasma e GNOME. Usa os módulos tradicionais do NixOS e o Nixpkgs, sem Flakes ou Home Manager.
+O Noir configura uma estação NixOS de desenvolvimento com aplicativos, serviços e perfis para KDE Plasma, GNOME e COSMIC. Usa os módulos tradicionais do NixOS e o Nixpkgs, sem Flakes ou Home Manager.
 
-- **Perfis que usam os componentes nativos de cada ambiente**, com temas, atalhos e layouts próprios do Noir.
+- **Perfis que usam os componentes nativos de cada ambiente**, com integração dos aplicativos e das preferências do Noir.
 - **Publicação revisável** pelo configurador Dialog ou em modo texto, com uma cópia da implantação anterior quando há atualização da árvore.
 - **Configuração local fora do Git**, com identidade e preferências separadas dos módulos versionados.
 
@@ -12,6 +12,7 @@ O Noir configura uma estação NixOS de desenvolvimento com aplicativos, serviç
 | --- | --- | --- |
 | [KDE Plasma](docs/desktops/kde.md) | Plasma 6, com Wayland disponível e SDDM | Breeze Dark e dois painéis flutuantes. |
 | [GNOME](docs/desktops/gnome.md) | Wayland e GDM | Dock inferior, bandeja e histórico da área de transferência. |
+| [COSMIC](docs/desktops/cosmic.md) | Wayland e COSMIC Greeter | Tema escuro, painel, dock e aplicativos nativos da COSMIC. |
 
 Escolha **Sem interface gráfica (TTY)** para usar os módulos comuns do Noir em console de texto. A escolha gráfica é consolidada na primeira publicação bem-sucedida. Consulte [Escolha gráfica](docs/configuration.md#escolha-gráfica).
 

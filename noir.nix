@@ -26,6 +26,7 @@ in
     ./core/desktops/selection.nix
     ./core/desktops/kde.nix
     ./core/desktops/gnome.nix
+    ./core/desktops/cosmic.nix
   ];
 
   assertions = [

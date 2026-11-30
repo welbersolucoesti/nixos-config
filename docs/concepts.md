@@ -56,9 +56,9 @@ O NixOS tem partes imutáveis no Store e partes graváveis, como o diretório pe
 
 ## O que o Noir acrescenta
 
-O Noir reúne aplicativos, serviços e perfis para KDE Plasma e GNOME com imports explícitos. Separa a identidade em `config/local.nix`, as preferências em `settings.json` e os módulos versionados no Git. O configurador prepara uma cópia revisável desses arquivos para publicação. A [arquitetura](architecture.md) mostra onde cada decisão entra no fluxo.
+O Noir reúne aplicativos, serviços e perfis para KDE Plasma, GNOME e COSMIC com imports explícitos. Separa a identidade em `config/local.nix`, as preferências em `settings.json` e os módulos versionados no Git. O configurador prepara uma cópia revisável desses arquivos para publicação. A [arquitetura](architecture.md) mostra onde cada decisão entra no fluxo.
 
-No fluxo oficial, a configuração da máquina importa `noir.nix` da árvore publicada. A máquina continua responsável por iniciar com o hardware, a conta e a rede corretos. O Noir acrescenta aplicativos e serviços e aplica a escolha entre KDE Plasma, GNOME e **Sem interface gráfica (TTY)**. Essa separação permite manter a configuração específica da máquina fora do repositório compartilhado.
+No fluxo oficial, a configuração da máquina importa `noir.nix` da árvore publicada. A máquina continua responsável por iniciar com o hardware, a conta e a rede corretos. O Noir acrescenta aplicativos e serviços e aplica a escolha entre KDE Plasma, GNOME, COSMIC e **Sem interface gráfica (TTY)**. Essa separação permite manter a configuração específica da máquina fora do repositório compartilhado.
 
 O projeto usa módulos tradicionais do NixOS, com Nixpkgs selecionado pelo ambiente ou explicitamente no rebuild. Isso aproveita a configuração tradicional da máquina, mas exige que o operador saiba qual revisão está usando. Flakes oferecem uma forma de declarar entradas e registrar suas revisões em um arquivo de lock. Home Manager oferece módulos para declarar configurações de usuário. No Noir, configurações da sessão são tratadas pelos aplicativos e pelos módulos do projeto. A cobertura declarativa das preferências varia por aplicativo e perfil.
 
