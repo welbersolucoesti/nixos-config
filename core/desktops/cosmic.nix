@@ -3,6 +3,7 @@
 let
   background = "com.system76.CosmicBackground/v1";
   theme = "com.system76.CosmicTheme.Mode/v1";
+  keyboardConfig = "(numlock_state: BootOn,)";
   greeterUser = config.users.users.cosmic-greeter;
   greeterConfig = "${greeterUser.home}/.config";
   greeterComp = "${greeterConfig}/cosmic/com.system76.CosmicComp";
@@ -19,6 +20,7 @@ let
     "${background}/same-on-all" = "true";
     "${theme}/auto_switch" = "false";
     "${theme}/is_dark" = "true";
+    "com.system76.CosmicComp/v1/keyboard_config" = keyboardConfig;
     "com.system76.CosmicIdle/v1/suspend_on_ac_time" = "None";
     "com.system76.CosmicPanel.Dock/v1/autohide" = "OnOverlap";
   };
@@ -121,7 +123,7 @@ in
       })
       // {
         "${greeterComp}/v1/keyboard_config"."L+".argument =
-          toString (pkgs.writeText "noir-cosmic-greeter-keyboard.ron" "(numlock_state: BootOn,)");
+          toString (pkgs.writeText "noir-cosmic-greeter-keyboard.ron" keyboardConfig);
       };
 
     services.pipewire.enable = lib.mkDefault true;
@@ -142,6 +144,7 @@ in
     environment.systemPackages = [
       pkgs.cosmic-ext-calculator
       pkgs.cosmic-ext-tweaks
+      pkgs.enroll
       (lib.hiPrio defaults)
       (lib.hiPrio favorites)
       (pkgs.writeTextDir "share/applications/noir-configurator.desktop" ''
