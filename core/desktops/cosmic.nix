@@ -32,6 +32,7 @@ let
       sed '$d' "$upstream"
       cat <<'RON'
         (modifiers: [Super], key: "n", description: Some("Noir")): Spawn(${builtins.toJSON terminal}),
+        (modifiers: [], key: "XF86Calculator", description: Some("COSMIC Ext Calculator")): Spawn(${builtins.toJSON (lib.getExe pkgs.cosmic-ext-calculator)}),
     }
     RON
     } > "$out/${shortcutDefaults}"
