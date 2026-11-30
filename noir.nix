@@ -23,6 +23,7 @@ in
     ./core/optional/virtualization.nix
     ./core/optional/codex.nix
     ./core/optional/zsh-theme.nix
+    ./core/desktops/selection.nix
     ./core/desktops/kde.nix
     ./core/desktops/gnome.nix
   ];

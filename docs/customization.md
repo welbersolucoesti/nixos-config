@@ -49,7 +49,7 @@ Para tornar ripgrep opcional no fork, use o módulo abaixo em `core/optional/sea
 
 Em [`preferences.nix`](../core/config/preferences.nix), adicione `searchTools = mkEnableOption "as ferramentas de busca";` ao submódulo `optionals`. Em [`settings.nix`](../core/config/settings.nix), acrescente `searchTools.enable = readOnly types.bool;` em `options.personalConfig` e `searchTools.enable = values.optionals.searchTools;` em `config.personalConfig`. Acrescente o valor `false` ao [modelo versionado](../settings.example.json). A ausência da chave também mantém o opcional desabilitado, inclusive em JSONs anteriores.
 
-No fork com essas alterações, o objeto abaixo habilita o opcional. O exemplo mantém `desktop` explícito como **Definido pela máquina** e só se aplica a esse caso. Em uma instalação já publicada com outro perfil, preserve o valor existente e acrescente a chave aos opcionais já gravados.
+No fork com essas alterações, o objeto abaixo habilita o opcional em uma instalação com **Sem interface gráfica (TTY)**. Em uma instalação já publicada com outro perfil, preserve o valor existente e acrescente a chave aos opcionais já gravados.
 
 ```json
 {

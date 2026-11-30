@@ -27,7 +27,7 @@ No Dialog, **Editar preferências** oferece **Wallpaper**, **Opcionais** e **Tem
 
 Para editar manualmente, use o modelo como referência para as chaves e os tipos do JSON. Mantenha o valor de `desktop` já publicado e preserve as demais chaves do checkout. As opções derivadas do JSON são de leitura no NixOS. Em uma configuração antiga, revise definições de tema e opcionais em `local.nix` e registre as preferências correspondentes no JSON.
 
-Por exemplo, este JSON habilita virtualização e desativa o tema Zsh em uma instalação que escolheu **Definido pela máquina**. Se houver outras preferências, integre apenas `optionals.virtualization` e `zsh.theme` ao arquivo existente. Use sempre o valor de `desktop` da própria instalação.
+Por exemplo, este JSON habilita virtualização e desativa o tema Zsh em uma instalação que escolheu **Sem interface gráfica (TTY)**. Se houver outras preferências, integre apenas `optionals.virtualization` e `zsh.theme` ao arquivo existente. Use sempre o valor de `desktop` da própria instalação.
 
 ```json
 {
@@ -58,15 +58,17 @@ As páginas dos [perfis](README.md#ambientes-gráficos) descrevem exemplos dessa
 
 | Estado | Efeito |
 | --- | --- |
-| Arquivo ausente ou objeto válido sem `desktop`, como `{}` | Na primeira publicação, o Noir solicita a escolha. A avaliação Nix isolada resolve a opção ausente para `null`. |
-| `"desktop": null` | Escolha explícita **Definido pela máquina**. Os módulos comuns continuam disponíveis e a configuração da máquina é responsável pelo desktop e pelo login. |
-| `desktop` com um perfil explícito | O Noir respeita a seleção. A lista oferece KDE Plasma, GNOME e **Definido pela máquina**, nessa ordem. |
+| Arquivo ausente ou objeto válido sem `desktop`, como `{}` | A escolha ainda não foi registrada. Na primeira publicação, o Noir solicita a escolha. A configuração NixOS exige que a chave esteja registrada. |
+| `"desktop": null` | **Sem interface gráfica (TTY)**. Os módulos comuns continuam disponíveis em console de texto. A avaliação rejeita sessões gráficas, gerenciadores de login gráfico e o Xorg habilitado como servidor do sistema. |
+| `"desktop": "kde"` ou `"desktop": "gnome"` | KDE Plasma ou GNOME, respectivamente. A sessão e o gerenciador de login devem corresponder ao perfil escolhido. |
 | `desktop` com um valor fora do esquema | A leitura falha. |
 | Arquivo com zero bytes ou JSON inválido | A leitura falha. |
 
 A primeira publicação bem-sucedida consolida a escolha, independentemente do dry-build ou da ativação. Em uma implantação atual com escolha explícita, o JSON publicado é a autoridade. O editor exibe o desktop para consulta. Se a chave for removida do checkout ou seu valor divergir do publicado, o Noir bloqueia a edição, a publicação e o rebuild. Essa regra inclui o valor `null`.
 
 Uma implantação cuja escolha foi removida do Noir é incompatível com esta revisão. O configurador bloqueia a operação e informa o perfil encontrado no JSON publicado ou no backup reconhecido. A escolha publicada permanece imutável.
+
+A publicação oficial verifica a compatibilidade gráfica com os módulos da máquina antes de confirmar a troca. A avaliação NixOS verifica a mesma regra. A verificação usa as declarações de desktops, sessões e gerenciadores de login do NixOS. Aplicativos gráficos instalados e processos iniciados manualmente na conta ficam fora dessa verificação. Em caso de conflito, o proprietário ajusta as declarações da máquina conforme a escolha publicada ou, na primeira publicação, seleciona um perfil compatível.
 
 Uma escolha ausente ou divergente na implantação pode exigir [recuperação](recovery.md#escolha-gráfica-ausente-ou-divergente). Caso a publicação tenha sido concluída e a sincronização local tenha falhado, confira [Preferências locais após publicação](recovery.md#preferências-locais-após-publicação).
 

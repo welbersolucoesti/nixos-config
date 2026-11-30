@@ -4,6 +4,7 @@ umask 022
 unset TAR_OPTIONS
 
 default_destination=/etc/nixos/nixos-config
+system_channel=/nix/var/nix/profiles/per-user/root/channels/nixos
 system_path=/run/current-system/sw/bin:/run/wrappers/bin
 system_rebuild=/run/current-system/sw/bin/nixos-rebuild
 prepared=''
@@ -334,7 +335,7 @@ validate_local() {
   shift 2
   # Avalia o módulo local com as declarações de personalConfig para conferir
   # tipos, campos obrigatórios e, na primeira instalação, a identidade coletada.
-  # Os módulos e as asserções da máquina são avaliados no dry-build manual.
+  # A composição completa da máquina é avaliada no dry-build manual.
   nix-instantiate --eval --strict --json --argstr options "$options" --argstr file "$file" "$@" --expr '
     { options, file, username ? null, gitName ? null, gitEmail ? null }:
     let
@@ -528,15 +529,48 @@ prepare_machine_import() {
   machine_result=(neutral 'Inclusão revisada')
 }
 
+validate_machine_desktop() {
+  local machine=$1 tree=$2 revision=$3 pinned_channel
+  local -a args=()
+  if pinned_channel=$(realpath -e -- "$system_channel") && [[ $pinned_channel == /nix/store/* ]]; then
+    args+=(-I "nixpkgs=$pinned_channel")
+  fi
+  require_revision "$machine" "$revision"
+  ui_run 'Verificando compatibilidade do perfil gráfico' nix-instantiate --eval --strict "${args[@]}" \
+    --argstr machine "$machine" --argstr tree "$tree" --expr '
+    { machine, tree }:
+    let
+      inherit (import <nixpkgs> { }) lib;
+      source = import (builtins.toPath machine);
+      published = dirOf machine + "/nixos-config/noir.nix";
+      staged = builtins.toPath (tree + "/noir.nix");
+      withStaged = module: module // {
+        imports = builtins.filter (entry: !(builtins.isPath entry && toString entry == published))
+          (module.imports or [ ]) ++ [ staged ];
+      };
+      evaluated = import <nixpkgs/nixos/lib/eval-config.nix> {
+        modules = [
+          (if builtins.isFunction source then
+            lib.setFunctionArgs (args: withStaged (source args)) (builtins.functionArgs source)
+          else withStaged source)
+        ];
+      };
+      conflict = evaluated.config.personalConfig.desktopConflict;
+    in
+    if conflict == null then true else throw conflict
+  ' >/dev/null || fail_command "$?" 'Falha ao verificar o perfil gráfico da máquina. Confira o diagnóstico.'
+  require_revision "$machine" "$revision"
+}
+
 choose_desktop() {
   local selection
-  selection=$(ui_choose 'Selecione o desktop.' 'KDE Plasma' 'GNOME' 'Definido pela máquina') ||
+  selection=$(ui_choose 'Escolha a interface do sistema.' 'KDE Plasma' 'GNOME' 'Sem interface gráfica (TTY)') ||
     return "$?"
   case $selection in
     1) printf 'kde\n' ;;
     2) printf 'gnome\n' ;;
     3) printf 'null\n' ;;
-    *) die 'Desktop inválido.' ;;
+    *) die 'Opção de interface inválida.' ;;
   esac
 }
 
@@ -550,7 +584,7 @@ desktop_label() {
   case $1 in
     kde) printf 'KDE Plasma\n' ;;
     gnome) printf 'GNOME\n' ;;
-    null) printf 'Definido pela máquina (null)\n' ;;
+    null) printf 'Sem interface gráfica (TTY)\n' ;;
     absent) printf 'não informada (chave desktop ausente)\n' ;;
   esac
 }
@@ -1114,7 +1148,7 @@ rebuild_configuration() {
   local checkout=$3 deployed_desktop desktop_source desktop_revision requested
   local log_dir=${XDG_STATE_HOME:-$HOME/.local/state}/noir/rebuilds
   local -a args=(--no-flake -I "nixos-config=$machine_dir/configuration.nix")
-  local system_channel=/nix/var/nix/profiles/per-user/root/channels/nixos pinned_channel
+  local pinned_channel
 
   rebuild_operation=$operation
   wizard_started=true
@@ -1605,6 +1639,7 @@ install_configuration() {
   fi
   if [[ $destination == "$default_destination" ]]; then
     prepare_machine_import "${destination%/*}/configuration.nix"
+    validate_machine_desktop "${destination%/*}/configuration.nix" "$tree" "$machine_revision"
   fi
   ui_review 'Revisar publicação' show_publication "$account" "$profile" "$checkout" "$source_commit" \
     "$destination" "$previous" "$backup" "${identity_summary[@]}" ||

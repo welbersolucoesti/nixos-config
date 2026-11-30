@@ -12,7 +12,6 @@ let
 in
 if field == "" then {
   inherit choices values;
-  desktop = if values.desktop == null then "machine" else values.desktop;
   desktopChoice = if !(choices ? desktop) then "absent"
     else if values.desktop == null then "null" else values.desktop;
   states = builtins.concatStringsSep " " (map (enabled: if enabled then "on" else "off") [

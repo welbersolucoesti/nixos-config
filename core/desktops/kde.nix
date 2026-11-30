@@ -3,7 +3,6 @@
 {
   imports = [ ./kde/session.nix ];
 
-  # O perfil mantém o Plasma com SDDM e sinaliza conflitos com LightDM.
   config = lib.mkIf (config.personalConfig.desktop == "kde") {
     services.xserver.enable = true;
     services.displayManager.sddm.enable = true;
@@ -28,12 +27,5 @@
 
     environment.etc."xdg/kcminputrc".text =
       (import ./kwin-settings.nix config.personalConfig.wallpaper).input;
-
-    assertions = [
-      {
-        assertion = !config.services.xserver.displayManager.lightdm.enable;
-        message = "O perfil KDE usa SDDM. Remova a ativação do LightDM dos módulos da máquina.";
-      }
-    ];
   };
 }

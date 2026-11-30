@@ -43,7 +43,7 @@ Arquivos locais e implantação → identidade e preferências preparadas
                  Sincronização local e Git global inicial
 ```
 
-O candidato passa por checagens de sintaxe e validação de preferências. A publicação oficial revalida o estado revisado antes das trocas. O resultado da troca e as etapas posteriores no checkout têm estados separados. Uma falha local posterior não desfaz a publicação nem a escolha gráfica consolidada.
+O candidato passa por checagens de sintaxe e validação de preferências. No destino oficial, o Noir avalia a compatibilidade gráfica combinando os módulos da máquina com a árvore preparada. A publicação oficial revalida o estado revisado antes das trocas. O resultado da troca e as etapas posteriores no checkout têm estados separados. Uma falha local posterior não desfaz a publicação nem a escolha gráfica consolidada.
 
 ### Aplicação do sistema
 

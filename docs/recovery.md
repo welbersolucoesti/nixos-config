@@ -80,7 +80,7 @@ git config --global init.defaultBranch main
 
 ## Falha no dry-build
 
-Se a falha ocorrer antes de criar um registro, use a mensagem do Noir. Um arquivo ilegível, uma trava de outra operação ou uma escolha gráfica divergente são verificações anteriores ao Nix. Se a avaliação chegou a iniciar, leia o primeiro erro relevante no registro. Uma opção desconhecida pode indicar incompatibilidade com a revisão do Nixpkgs. Um conflito entre módulos pode apontar para um desktop ou gerenciador de login já definido pela máquina. Corrija a origem da definição, publique novamente se os arquivos do Noir precisarem mudar e repita a validação.
+Se a falha ocorrer antes de criar um registro, use a mensagem do Noir. Um arquivo ilegível, uma trava de outra operação ou uma escolha gráfica divergente são verificações anteriores ao Nix. Se a avaliação chegou a iniciar, leia o primeiro erro relevante no registro. Uma opção desconhecida pode indicar incompatibilidade com a revisão do Nixpkgs. Se as declarações gráficas da máquina conflitarem com o perfil escolhido, o proprietário deve ajustá-las conforme o diagnóstico. Publique novamente se os arquivos do Noir precisarem mudar e repita a validação.
 
 ## Avaliação, construção e ativação
 
@@ -101,7 +101,7 @@ readlink -f /nix/var/nix/profiles/system
 
 Confira o registro do Noir e, conforme a falha, o journal da máquina. O proprietário decide qualquer ação posterior a partir desse estado.
 
-Se a tela de login não aparecer, use um [TTY disponível](installation.md#acessar-um-tty). O comando `systemctl status display-manager.service` ajuda a verificar se o serviço iniciou. A ausência da sessão esperada também pode vir da escolha **Definido pela máquina** ou de declarações de login incompatíveis.
+Se o perfil for **Sem interface gráfica (TTY)**, o login ocorre pelo console de texto. Quando a tela de login de KDE Plasma ou GNOME falhar, use um [TTY disponível](installation.md#acessar-um-tty). O comando `systemctl status display-manager.service` ajuda a verificar se o serviço iniciou.
 
 ## Gerações do NixOS
 

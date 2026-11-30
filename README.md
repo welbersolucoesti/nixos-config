@@ -13,7 +13,7 @@ O Noir configura uma estação NixOS de desenvolvimento com aplicativos, serviç
 | [KDE Plasma](docs/desktops/kde.md) | Plasma 6, com Wayland disponível e SDDM | Breeze Dark e dois painéis flutuantes. |
 | [GNOME](docs/desktops/gnome.md) | Wayland e GDM | Dock inferior, bandeja e histórico da área de transferência. |
 
-Também é possível manter o ambiente gráfico sob controle da configuração da máquina e usar os módulos comuns do Noir. A escolha gráfica é consolidada na primeira publicação bem-sucedida. Consulte [Escolha gráfica](docs/configuration.md#escolha-gráfica).
+Escolha **Sem interface gráfica (TTY)** para usar os módulos comuns do Noir em console de texto. A escolha gráfica é consolidada na primeira publicação bem-sucedida. Consulte [Escolha gráfica](docs/configuration.md#escolha-gráfica).
 
 ## Início rápido
 

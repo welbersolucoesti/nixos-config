@@ -44,9 +44,9 @@ Compare as sessões antes de publicar. O **gerenciador de login** é o serviço 
 | --- | --- |
 | [KDE Plasma](desktops/kde.md) | Plasma 6, com Wayland quando disponível, SDDM e dois painéis flutuantes. |
 | [GNOME](desktops/gnome.md) | GNOME em Wayland, GDM e extensões de dock, bandeja e área de transferência. |
-| **Definido pela máquina** | Módulos comuns do Noir. A máquina continua responsável pela sessão gráfica ou pelo uso somente em console. |
+| **Sem interface gráfica (TTY)** | Módulos comuns do Noir e acesso pelo console de texto. |
 
-Para um perfil Noir, confira se a instalação base já declara outro desktop, gerenciador de login, sessão padrão ou login automático. Resolva as configurações incompatíveis à luz da página do perfil antes da validação. A [escolha gráfica](configuration.md#escolha-gráfica) fica consolidada na primeira publicação bem-sucedida, mesmo que a ativação seja adiada.
+Confira as declarações gráficas da instalação base. Para usar **Sem interface gráfica (TTY)** em uma instalação feita com a ISO do KDE, o proprietário precisa desabilitar o Plasma, o SDDM e o Xorg na configuração da máquina. Para GNOME, remova as declarações que habilitam o Plasma e o SDDM. A publicação oficial bloqueia configurações gráficas incompatíveis e limita a integração à inclusão revisada do import do Noir. A [escolha gráfica](configuration.md#escolha-gráfica) fica consolidada na primeira publicação bem-sucedida, mesmo que a ativação seja adiada.
 
 ## Obter e abrir o Noir
 
@@ -58,7 +58,7 @@ A publicação coloca os módulos e dados locais revisados no destino e integra 
 
 1. Selecione **Instalar ou atualizar**. Informe a conta Linux, o nome e o e-mail de autoria Git. Caso já exista um `config/local.nix` no checkout, os dados devem coincidir com os informados. O Noir gera o arquivo na preparação quando ele está ausente.
 2. Autorize a consulta ao remoto. Se houver revisões novas, confirme o **fast-forward**, que avança a branch local até a revisão consultada sem criar um merge. **Branch** é a linha de desenvolvimento e **upstream** é a branch remota que ela acompanha. O checkout precisa estar limpo, sem alterações pendentes ou arquivos novos não ignorados.
-3. Escolha o ambiente gráfico quando solicitado. Uma escolha explícita em `settings.json` é respeitada, inclusive **Definido pela máquina**. A primeira publicação bem-sucedida consolida essa escolha. Consulte [Escolha gráfica](configuration.md#escolha-gráfica).
+3. Escolha KDE Plasma, GNOME ou **Sem interface gráfica (TTY)** quando solicitado. O configurador usa a escolha explícita em `settings.json` quando ela já está registrada. Consulte [Escolha gráfica](configuration.md#escolha-gráfica).
 4. Revise o import do NixOS, quando houver inclusão, o resumo da publicação e as mudanças de preferências apresentadas. Confirme **Publicar a configuração revisada?** e autentique-se para publicar no destino oficial.
 5. Confira o resumo. Uma publicação bem-sucedida mostra o destino e, quando aplicável, a inclusão do import. O Noir tenta gravar a [identidade Git global](configuration.md#identidade) pela conta escolhida. Se essa etapa falhar, consulte [Identidade Git após publicação](recovery.md#identidade-git-após-publicação).
 
@@ -80,7 +80,7 @@ Na sessão gráfica, tente `Ctrl+Alt+F3` quando houver um console de login no TT
 
 1. Selecione **Validar agora (dry-build)** depois da publicação, ou abra **Gerenciar sistema → Validar configuração (dry-build)**. O dry-build **valida** a configuração publicada, avaliando suas opções e mostrando o que seria necessário construir ou obter. Se houver erro, abra os [registros de rebuild](recovery.md#falha-no-dry-build) e resolva a causa antes de aplicar.
 2. Quando estiver pronto para aplicar, o proprietário pode abrir um [TTY](#acessar-um-tty) e escolher **Gerenciar sistema → Aplicar configuração (switch)**. A operação ainda depende da sessão que a iniciou, e o gerenciador de login pode reiniciar durante o switch. O Noir executa outro dry-build e pede confirmação. A **construção** produz ou obtém os componentes da configuração. A **ativação** passa a usar essa configuração no sistema, inclusive com reinício de serviços quando necessário. Consulte [Validação e ativação](maintenance.md#validação-e-ativação) e, se o processo for interrompido, confira o [estado do sistema](recovery.md#ativação-interrompida).
-3. Na tela de login, entre com a conta já existente da máquina. Para um perfil Noir, confira a sessão e o gerenciador de login descritos na [página do perfil](README.md#ambientes-gráficos). Com **Definido pela máquina**, use o ambiente ou console configurado na própria máquina. Contas que já têm preferências podem apresentar um layout diferente do padrão inicial.
+3. Entre com a conta já existente da máquina. Em KDE Plasma ou GNOME, confira a sessão e o gerenciador de login descritos na [página do perfil](README.md#ambientes-gráficos). Com **Sem interface gráfica (TTY)**, entre pelo console de texto. Contas que já têm preferências podem apresentar um layout diferente do padrão inicial.
 4. Abra um terminal e confira um aplicativo comum, por exemplo com `java -version`. O comando `noir` instalado e os atalhos dos perfis procuram `~/nixos-config/noir`. Se o checkout estiver em outro local, execute `./noir` a partir dele. Se a sessão esperada estiver ausente, consulte [Diagnóstico por sintomas](recovery.md#diagnóstico-por-sintomas).
 
 ## Depois do primeiro login

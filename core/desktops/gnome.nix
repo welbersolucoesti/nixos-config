@@ -126,17 +126,5 @@ in
         OnlyShowIn=GNOME;
       '';
     };
-
-    assertions = [
-      {
-        assertion = !config.services.desktopManager.plasma6.enable;
-        message = "O perfil GNOME requer que KDE Plasma esteja desabilitado nos módulos da máquina.";
-      }
-      {
-        assertion = !config.services.displayManager.sddm.enable
-          && !config.services.xserver.displayManager.lightdm.enable;
-        message = "O perfil GNOME usa GDM. Remova a ativação de SDDM ou LightDM dos módulos da máquina.";
-      }
-    ];
   };
 }

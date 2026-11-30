@@ -3,7 +3,7 @@ file:
 
 let
   wallpaperDirectory = ../wallpapers;
-  inherit (import ./preferences.nix { inherit lib file wallpaperDirectory; }) values;
+  inherit (import ./preferences.nix { inherit lib file wallpaperDirectory; }) choices values;
   inherit (lib) mkOption types;
   readOnly = type: mkOption { inherit type; readOnly = true; internal = true; };
   extension = builtins.match ".*(\\.[a-zA-Z0-9]+)" values.wallpaper;
@@ -19,7 +19,11 @@ in
   };
 
   config.personalConfig = {
-    inherit (values) desktop zsh;
+    desktop =
+      assert lib.assertMsg (choices ? desktop)
+        "A escolha gráfica ainda não foi registrada. Defina desktop em settings.json como kde, gnome ou null para Sem interface gráfica (TTY).";
+      values.desktop;
+    inherit (values) zsh;
     wallpaper = builtins.path {
       path = wallpaperDirectory + "/${values.wallpaper}";
       name = "noir-wallpaper" + lib.optionalString (extension != null) (builtins.head extension);
