@@ -17,7 +17,7 @@ let
       {
         options = {
           desktop = mkOption {
-            type = types.nullOr (types.enum [ "kde" "gnome" "cinnamon" "lxqt" ]);
+            type = types.nullOr (types.enum [ "kde" "gnome" ]);
             default = null;
           };
         } // lib.optionalAttrs (!desktopOnly) {
@@ -52,4 +52,6 @@ let
 in
 assert lib.assertMsg (builtins.isAttrs choices) "settings.json deve conter um objeto JSON.";
 assert lib.assertMsg (plain selected) "settings.json contém propriedades reservadas pelo Nix.";
+assert lib.assertMsg (!(lib.elem (selected.desktop or null) [ "cinnamon" "lxqt" ]))
+  "O perfil gráfico ${selected.desktop} em ${toString file} foi removido do Noir. Uma implantação com essa escolha é incompatível com esta revisão e não pode ser migrada automaticamente.";
 builtins.deepSeq evaluated.config { inherit choices; values = evaluated.config; }

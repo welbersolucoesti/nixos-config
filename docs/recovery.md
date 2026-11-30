@@ -54,6 +54,8 @@ Quando a implantação tem `noir.nix` e a escolha está ausente, o Noir pode con
 
 O configurador exige um `noir.nix` regular na árvore da implantação e no backup consultado. Implantações de formato anterior são rejeitadas.
 
+Se o diagnóstico indicar que o perfil publicado foi removido do Noir, preserve a implantação e a escolha original. Esta revisão bloqueia a atualização dessa implantação.
+
 Se a implantação existe e nenhuma cópia confiável registra uma escolha suportada, o Noir bloqueia a operação. A recuperação administrativa excepcional exige evidência da escolha original, como um registro confiável ou confirmação expressa do proprietário. A sessão em execução, por si só, pode pertencer a outra geração. Com o Noir fechado, preserve o JSON publicado em um backup administrativo separado de `.previous`, restaure somente a chave original por substituição atômica, preserve as demais preferências, o proprietário e as permissões, e sincronize o checkout. Mantenha `.previous` intacto. Valide a opção de desktop e, quando aplicável, o gerenciador de login na configuração resultante. Faça um dry-build antes de decidir qualquer ação sobre o sistema.
 
 ## Preferências locais após publicação
@@ -87,8 +89,6 @@ Se a falha ocorrer antes de criar um registro, use a mensagem do Noir. Um arquiv
 | Avaliação | Opção desconhecida, tipo incorreto, import ausente ou conflito de definições. | Identifique a opção e o módulo indicados. Confira se a revisão do Nixpkgs é a esperada e se o módulo consta dos imports. |
 | Construção | Erro ao obter uma dependência ou falha de uma derivação identificada por um caminho `.drv`. | Leia a primeira falha do construtor ou do download. Quando houver um caminho de derivação e o recurso estiver disponível, `nix log /nix/store/…-pacote.drv` consulta o registro correspondente. |
 | Ativação | A construção terminou e uma unidade ou ação de aplicação falhou. | Use o registro do rebuild e o journal para identificar a unidade. Antes de repetir, compare o sistema ativo, o perfil e o próximo boot. |
-
-No perfil LXQt, o valor publicado é `"lxqt"` e a sessão esperada no SDDM é **LXQt (Wayland)**. Para falhas de portal, painel, bloqueador ou KCM, consulte o [diagnóstico do perfil LXQt](desktops/lxqt.md#diagnóstico).
 
 ## Ativação interrompida
 

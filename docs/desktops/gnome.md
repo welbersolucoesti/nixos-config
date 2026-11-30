@@ -8,7 +8,7 @@ O perfil conserva a navegação do GNOME Shell e acrescenta um dock de acesso ao
 
 ## Sessão gráfica
 
-O Noir configura GNOME em Wayland com GDM, o gerenciador de login, e sessão padrão `gnome`. As verificações do perfil rejeitam KDE Plasma, Cinnamon, SDDM ou LightDM habilitados na configuração da máquina. [Módulo do perfil](../../core/desktops/gnome.nix)
+O Noir configura GNOME em Wayland com GDM, o gerenciador de login, e sessão padrão `gnome`. As verificações do perfil rejeitam KDE Plasma, SDDM ou LightDM habilitados na configuração da máquina. [Módulo do perfil](../../core/desktops/gnome.nix)
 
 ## Aparência
 
@@ -77,4 +77,4 @@ No fork, altere `intellihide` em [`gnome.nix`](../../core/desktops/gnome.nix) pa
 2. **Conta com preferências.** Confira a preservação de atalhos adicionais e a reaplicação dos itens gerenciados no login.
 3. **Autenticação e ambiente.** Confira bloqueio, retorno à sessão, NumLock, áudio e área de transferência. O modo escuro do Chrome no primeiro login ainda depende de homologação.
 
-Anterior: [KDE Plasma](kde.md) · [Índice dos perfis](../README.md#ambientes-gráficos) · Próximo: [Cinnamon](cinnamon.md)
+Anterior: [KDE Plasma](kde.md) · [Índice dos perfis](../README.md#ambientes-gráficos)

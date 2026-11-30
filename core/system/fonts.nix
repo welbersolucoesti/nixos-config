@@ -4,15 +4,9 @@ let
   # Reutiliza os instaladores originais com hash do Nixpkgs e exclui o
   # visualizador do Word, que inclui Tahoma fora do projeto Core Fonts.
   microsoftCoreFonts = pkgs.corefonts.overrideAttrs (old: {
-    env.exes = builtins.appendContext
-      (lib.concatStringsSep " " (lib.filter
-        (path: !(lib.hasSuffix "-wd97vwr32.exe" path))
-        (lib.splitString " " (builtins.unsafeDiscardStringContext old.env.exes))))
-      (lib.filterAttrs
-        (path: _: !(lib.hasSuffix "-wd97vwr32.exe.drv" path))
-        (builtins.getContext old.env.exes));
+    srcs = lib.filter (installer: installer.name != "wd97vwr32.exe") old.srcs;
     buildCommand = ''
-      for installer in $exes; do
+      for installer in "''${srcs[@]}"; do
         cabextract "$installer"
       done
       target="$out/share/fonts/truetype"

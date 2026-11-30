@@ -129,9 +129,8 @@ in
 
     assertions = [
       {
-        assertion = !config.services.desktopManager.plasma6.enable
-          && !config.services.xserver.desktopManager.cinnamon.enable;
-        message = "O perfil GNOME requer que KDE Plasma e Cinnamon estejam desabilitados nos módulos da máquina.";
+        assertion = !config.services.desktopManager.plasma6.enable;
+        message = "O perfil GNOME requer que KDE Plasma esteja desabilitado nos módulos da máquina.";
       }
       {
         assertion = !config.services.displayManager.sddm.enable
