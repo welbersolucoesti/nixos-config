@@ -37,11 +37,5 @@ if (panels().length === 0) {
 
     const tasks = bottom.addWidget("org.kde.plasma.icontasks");
     tasks.currentConfigGroup = ["General"];
-    tasks.writeConfig("launchers", [
-        "preferred://browser",
-        "applications:idea.desktop",
-        "applications:code.desktop",
-        "applications:dbeaver.desktop",
-        "applications:org.kde.dolphin.desktop",
-    ]);
+    tasks.writeConfig("launchers", noirDockLaunchers);
 }

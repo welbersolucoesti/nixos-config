@@ -55,9 +55,11 @@ Use o SDDM para entrar na conta e a ação de bloqueio do Plasma durante a sess�
 | Tipo | Exemplo no perfil |
 | --- | --- |
 | Editável pela conta | Widgets e lançadores dos painéis existentes. |
-| Padrão inicial | O modelo cria os dois painéis quando ainda não há painéis. |
+| Padrão inicial | O modelo cria os dois painéis quando ainda não há painéis. Os lançadores iniciais do dock e do Kickoff vêm dos aplicativos instalados. |
 | Valor bloqueado | O KConfig fixa o início de sessão vazia e a imagem do bloqueador. |
-| Configuração reaplicada | Um serviço de usuário reaplica o papel de parede quando o `plasmashell` inicia. |
+| Configuração reaplicada | O tema disponibiliza o papel de parede no primeiro login. Um serviço de usuário confirma a imagem no Plasma e reaplica a preferência quando a geração do sistema muda a imagem. |
+
+Em contas existentes, o perfil substitui a referência legada da IntelliJ no dock e nos favoritos. Os demais lançadores, a ordenação e os widgets escolhidos pela conta são preservados.
 
 Consulte a [classificação das preferências](../configuration.md#preferências-da-sessão).
 
