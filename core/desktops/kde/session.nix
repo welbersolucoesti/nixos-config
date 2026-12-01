@@ -149,8 +149,10 @@ in
       description = "Migrar os favoritos legados do Noir no KDE";
       wantedBy = [ "plasma-plasmashell.service" ];
       before = [ "plasma-plasmashell.service" ];
-      wants = [ "plasma-kactivitymanagerd.service" ];
-      after = [ "plasma-kactivitymanagerd.service" ];
+      # O KWin exporta WAYLAND_DISPLAY antes do KSMServer. Só então a consulta
+      # da migração pode ativar o KActivityManager pelo D-Bus.
+      requisite = [ "plasma-ksmserver.service" ];
+      after = [ "plasma-ksmserver.service" ];
       partOf = [ "graphical-session.target" ];
       serviceConfig = {
         Type = "oneshot";
