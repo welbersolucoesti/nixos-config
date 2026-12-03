@@ -1,4 +1,4 @@
-{ config, lib, pkgs, ... }:
+{ pkgs, ... }:
 
 let
   noir = pkgs.writeShellScriptBin "noir" ''
@@ -21,18 +21,7 @@ let
     fi
     exec "$configurator" "$@"
   '';
-
-  noirSession = pkgs.writeShellScriptBin "noir-session" ''
-    status=0
-    ${lib.getExe noir} || status=$?
-    if (( status != 0 )); then
-      printf '\nO Noir saiu com código %s. Pressione Enter para fechar. ' "$status" >&2
-      read -r || true
-    fi
-    exit "$status"
-  '';
 in
 {
-  config.environment.systemPackages = [ noir ]
-    ++ lib.optional ((config.personalConfig.desktop != null)) noirSession;
+  environment.systemPackages = [ noir ];
 }

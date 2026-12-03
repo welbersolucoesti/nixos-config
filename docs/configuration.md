@@ -17,42 +17,26 @@ Para alterar a autoria de commits depois da primeira publicação, use a configu
 | Chave | Valores e padrão |
 | --- | --- |
 | `desktop` | `"kde"`, `"gnome"`, `"cosmic"` ou `null`. O modelo omite a chave para permitir a seleção inicial. |
-| `wallpaper` | Nome de um arquivo regular em [`core/wallpapers/`](../core/wallpapers/). O padrão é `nixos-001.png`. |
-| `optionals.cron` | Booleano, com padrão `false`. |
-| `optionals.virtualization` | Booleano, com padrão `false`. |
-| `optionals.codex` | Booleano, com padrão `false`. |
 | `zsh.theme` | Nome do tema Oh My Zsh ou `null`. A ausência da chave usa `"bira"`. Com `null`, o tema fica desativado e os demais recursos do Zsh continuam disponíveis. |
 
-No Dialog, **Editar preferências** oferece **Wallpaper**, **Opcionais** e **Tema Zsh**. Deixar o campo **Wallpaper** vazio remove a seleção e volta ao papel de parede padrão. O campo de tema vazio grava `null`. Na lista de opcionais, use `Espaço` para marcar ou desmarcar **CRON**, **Virtualização** e **Codex CLI**. O Noir valida a edição, apresenta as diferenças e pede confirmação antes de gravar no checkout. Use **Instalar ou atualizar** para publicar e [aplique a configuração](maintenance.md#validação-e-ativação) para levar os efeitos ao sistema. Consulte os requisitos dos [módulos opcionais](applications.md#módulos-opcionais).
+Em Dialog ou modo texto, selecione **Editar tema Zsh**. Um campo vazio grava `null`. O Noir valida a edição e pede confirmação após mostrar as diferenças. Use **Instalar ou atualizar** para publicar e [aplique a configuração](maintenance.md#validação-e-ativação) para trocar o tema do sistema.
 
-Para editar manualmente, use o modelo como referência para as chaves e os tipos do JSON. Mantenha o valor de `desktop` já publicado e preserve as demais chaves do checkout. As opções derivadas do JSON são de leitura no NixOS. Em uma configuração antiga, revise definições de tema e opcionais em `local.nix` e registre as preferências correspondentes no JSON.
-
-Por exemplo, este JSON habilita virtualização e desativa o tema Zsh em uma instalação que escolheu **Sem interface gráfica (TTY)**. Se houver outras preferências, integre apenas `optionals.virtualization` e `zsh.theme` ao arquivo existente. Use sempre o valor de `desktop` da própria instalação.
+Este exemplo usa o perfil Sem interface gráfica (TTY) e desativa o tema. Preserve o valor de `desktop` da sua própria instalação ao editar o JSON.
 
 ```json
 {
   "desktop": null,
-  "optionals": {
-    "virtualization": true
-  },
   "zsh": {
     "theme": null
   }
 }
 ```
 
+Na transição de instalações anteriores, o leitor aceita a antiga chave de papel de parede como texto e as três antigas chaves booleanas do objeto `optionals`. Esses campos são ignorados na avaliação. Chaves desconhecidas, valores de tipo incorreto e propriedades reservadas continuam sendo rejeitados na validação completa. A nova publicação grava o esquema atual. O editor, ao salvar, também normaliza o JSON do checkout. A identidade publicada e a escolha gráfica consolidada são preservadas.
+
 ## Preferências da sessão
 
-As escolhas em `settings.json` pertencem ao Noir. Aplicativos e ambientes gráficos também podem armazenar preferências no diretório pessoal da conta.
-
-| Tipo | Efeito |
-| --- | --- |
-| Editável pela conta | A interface do aplicativo grava a escolha pessoal quando a chave admite alteração. |
-| Padrão inicial | O perfil fornece um valor ou layout para contas que ainda não têm estado correspondente. |
-| Valor bloqueado | A chave gerenciada prevalece durante a sessão, como em configurações dconf com bloqueio ativo. |
-| Configuração reaplicada | Uma rotina de sessão volta a configurar o valor em um momento definido, como o papel de parede no início do Plasma e da COSMIC ou a lista de atalhos personalizados no login do GNOME. |
-
-As páginas dos [perfis](README.md#ambientes-gráficos) descrevem exemplos dessas diferenças. Para mudar o que um perfil define ou reaplica, consulte [personalização do fork](customization.md#modificar-perfis-gráficos).
+Ajuste aparência, atalhos, dispositivos de entrada e aplicativos padrão nas ferramentas da própria sessão. As [imagens do projeto](../core/wallpapers/) podem ser selecionadas manualmente no seletor de papel de parede. Contas de instalações anteriores podem conservar preferências gravadas. Uma instalação limpa em uma VM ou máquina descartável permite conferir os padrões de fábrica. Consulte [Personalização](customization.md#personalizar-a-sessão).
 
 ## Escolha gráfica
 

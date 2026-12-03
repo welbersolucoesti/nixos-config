@@ -361,27 +361,13 @@ settings_eval() {
   local tree=$1 file=$2
   shift 2
   nix-instantiate --eval --strict --json "$tree/core/config/edit-settings.nix" \
-    --argstr root "$tree" --argstr file "$file" "$@"
-}
-
-evaluate_codex_package() {
-  nix-instantiate --eval --strict --argstr package "$1" --expr '
-    { package }:
-    let
-      pkgs = import <nixpkgs> { };
-      codex = import (builtins.toPath package) { inherit pkgs; };
-    in
-    builtins.seq codex.drvPath codex.version
-  ' >/dev/null || fail_command "$?" 'Falha ao avaliar o pacote Codex CLI.'
+    --argstr file "$file" "$@"
 }
 
 validate_settings() {
-  local tree=$1 file=$2 states
-  states=$(settings_eval "$tree" "$file" --argstr attr states) ||
+  local tree=$1 file=$2
+  settings_eval "$tree" "$file" >/dev/null ||
     fail_command "$?" "Revise as preferências em $file."
-  if [[ $states == *' on"' ]]; then
-    evaluate_codex_package "$tree/core/optional/codex-package.nix"
-  fi
 }
 
 # O identificador detecta substituições, alterações de conteúdo e permissões.
@@ -633,14 +619,11 @@ require_desktop_choice() {
 }
 
 manage_settings() {
-  local checkout=$1 destination=$2 selection field value states source source_revision choices_revision checkout_lock original
+  local checkout=$1 destination=$2 value source source_revision choices_revision checkout_lock original
   local deployed_desktop desktop_source desktop_revision requested prompt
   local choices=$checkout/settings.json
-  local -a optionals=()
-  local -a names=('CRON' 'Virtualização' 'Codex CLI') items=() enabled=(false false false)
-  local index tag
   wizard_started=true
-  ui_section_title='Editar preferências'
+  ui_section_title='Editar tema Zsh'
   exec {checkout_lock}< "$checkout"
   flock -n -x "$checkout_lock" || die 'Outra edição ou publicação está em andamento neste checkout.'
   destination=$(realpath -ms -- "$destination")
@@ -658,8 +641,7 @@ manage_settings() {
     cp -- "$source" "$prepared/settings.json"
     require_revision "$source" "$source_revision"
   fi
-  states=$(settings_eval "$checkout" "$prepared/settings.json" --argstr attr states) ||
-    fail_command "$?" 'Corrija settings.json antes de editar no Noir.'
+  validate_settings "$checkout" "$prepared/settings.json"
   prompt='O desktop é escolhido na primeira publicação.'
   if [[ $deployed_desktop != absent ]]; then
     requested=$(desktop_choice "$checkout" "$choices") ||
@@ -671,40 +653,16 @@ manage_settings() {
   fi
   ui_review 'Preferências atuais em settings.json' cat -- "$prepared/settings.json" ||
     cancel "$?" 'Edição das preferências cancelada.'
-  selection=$(ui_choose "$prompt Qual preferência deseja editar?" 'Wallpaper' 'Opcionais' 'Tema Zsh') ||
+  ui_info "$prompt"
+  value=$(ui_input 'Nome do tema Zsh (vazio para desativar)') ||
     cancel "$?" 'Edição das preferências cancelada.'
-  case $selection in
-    1)
-      field=wallpaper
-      value=$(ui_input 'Nome do arquivo em core/wallpapers (vazio para o padrão)') ||
-        cancel "$?" 'Edição das preferências cancelada.'
-      ;;
-    2)
-      field=optionals
-      read -r -a optionals <<< "${states:1:-1}"
-      for index in "${!names[@]}"; do
-        items+=("$((index + 1))" "${names[index]}" "${optionals[index]}")
-      done
-      selection=$(ui_dialog_optionals "${items[@]}") || cancel "$?" 'Edição das preferências cancelada.'
-      for tag in $selection; do
-        [[ $tag =~ ^[1-3]$ ]] || die 'Seleção de opcionais inválida.'
-        enabled[tag - 1]=true
-      done
-      printf -v value '{"cron":%s,"virtualization":%s,"codex":%s}' "${enabled[@]}"
-      ;;
-    3)
-      field=theme
-      value=$(ui_input 'Nome do tema Zsh (vazio para desativar)') ||
-        cancel "$?" 'Edição das preferências cancelada.'
-      ;;
-    *) die 'Preferência inválida.' ;;
-  esac
 
   new_choices=$(mktemp -- "$checkout/.settings.XXXXXXXX")
-  settings_eval "$checkout" "$prepared/settings.json" --argstr field "$field" --argstr value "$value" \
+  settings_eval "$checkout" "$prepared/settings.json" --argstr field theme --argstr value "$value" \
     > "$new_choices" || fail_command "$?" 'Falha ao preparar as preferências.'
   original=$(settings_eval "$checkout" "$prepared/settings.json" --argstr attr choices)
-  if [[ $(<"$new_choices") == "$original" ]]; then
+  if [[ $(<"$new_choices") == "$original" &&
+        $(settings_eval "$checkout" "$prepared/settings.json" --argstr attr hasLegacy) == false ]]; then
     settings_result='Nenhuma preferência foi alterada.'
     return
   fi
@@ -834,6 +792,7 @@ publish() (
   local target=$1 expected=$2 expected_settings=$3 parent stage tree
   local expected_machine=${4:-} reviewed_digest=${5:-} machine='' candidate='' machine_backup=''
   local desktop_source=${6:-} desktop_revision=${7:-} desktop_root
+  local reviewed_target=$8
   local deploy=true target_before previous_before=absent machine_before candidate_before tree_before
   local -a move_from=() move_to=() saved_from=() saved_to=()
   local previous="$1.previous"
@@ -900,8 +859,8 @@ publish() (
     require_revision "$desktop_source" "$desktop_revision"
   fi
   target_before=$(publication_revision "$target")
-  [[ ${target_before%%|*} == "$expected" ]] ||
-    die "O destino $target mudou durante a preparação."
+  [[ $target_before == "$reviewed_target" && ${target_before%%|*} == "$expected" ]] ||
+    die "O destino $target mudou durante a preparação. Revise a implantação e execute novamente."
 
   stage=$(mktemp -d -- "$parent/.nixos-config.XXXXXXXX") || die "Falha ao criar a área de publicação."
   tree=$stage/tree
@@ -928,7 +887,9 @@ publish() (
     die "Fim do TAR de implantação inválido."
   [[ -z $(find "$tree" ! -type d ! -type f -print -quit) &&
      -f $tree/noir.nix && -f $tree/core/config/options.nix && -f $tree/config/local.nix &&
-     -f $tree/settings.json && -f $tree/applications.nix && ! -e $tree/.git ]] || die "Árvore de publicação inválida."
+     -f $tree/settings.json && -f $tree/applications.nix && -f $tree/.noir-desktop-sha256 &&
+     -f $tree/core/desktops/kde.nix && -f $tree/core/desktops/gnome.nix &&
+     -f $tree/core/desktops/cosmic.nix && ! -e $tree/.git ]] || die "Árvore de publicação inválida."
   chmod -R go-w -- "$tree"
 
   if [[ -n $reviewed_digest ]]; then
@@ -1330,6 +1291,30 @@ configure_git() {
   check_git_identity "$git_target" true || return 1
 }
 
+review_desktop_modules() {
+  local target=$1 tree=$2 file old digest
+  shift 2
+  printf 'A nova publicação usa os módulos da revisão Git. A árvore substituída fica no backup .previous.\n'
+  check_regular_file "$target/.noir-desktop-sha256"
+  if [[ ! -e $target/.noir-desktop-sha256 ]]; then
+    printf 'Implantação anterior sem registro dos módulos publicados. As diferenças podem incluir edições locais e alterações da revisão Git.\n'
+  fi
+  for file; do
+    old=$target/$file
+    check_regular_file "$old"
+    if [[ ! -e $old ]]; then
+      printf '\n%s está ausente na implantação.\n' "$file"
+      old=/dev/null
+    elif [[ -f $target/.noir-desktop-sha256 ]]; then
+      digest=$(file_digest "$old") || return
+      if ! grep -Fxq -- "$digest  $file" "$target/.noir-desktop-sha256"; then
+        printf '\n%s foi alterado desde a última publicação.\n' "$file"
+      fi
+    fi
+    show_file_diff "$file" "$old" "$tree/$file" || return
+  done
+}
+
 show_publication() {
   local account=$1 profile=$2 checkout=$3 commit=$4 destination=$5 previous=$6 backup=$7
   shift 7
@@ -1400,7 +1385,7 @@ main() {
   fi
   [[ $revision =~ ^[a-zA-Z0-9._/-]+$ ]] || revision=''
   if [[ $destination == "$default_destination" ]]; then menu+=('Gerenciar sistema'); fi
-  if [[ -n $ui_dialog ]]; then menu+=('Editar preferências'); fi
+  menu+=('Editar tema Zsh')
   while :; do
     status=0
     case $screen in
@@ -1442,10 +1427,9 @@ main() {
         if [[ $destination == "$default_destination" ]]; then
           screen=system; continue
         fi
-        [[ -n $ui_dialog ]] || die 'Selecione uma opção do menu.'
         operation=settings ;;
       main:3)
-        [[ $destination == "$default_destination" && -n $ui_dialog ]] || die 'Selecione uma opção do menu.'
+        [[ $destination == "$default_destination" ]] || die 'Selecione uma opção do menu.'
         operation=settings ;;
       system:back|published:2|published:back|switch-result:1|switch-result:back|alternate-publication:1|alternate-publication:back)
         screen=main; continue ;;
@@ -1492,9 +1476,11 @@ install_configuration() {
   local username git_name git_email git_target tree entry mode file checkout_local root_script
   local local_info account profile previous backup status shell_options=$- checkout_lock
   local choices_revision published_revision=absent machine_revision='' machine_digest='' checkout_status
-  local deployed_desktop desktop_source desktop_revision requested settings_source
+  local deployed_desktop desktop_source desktop_revision requested settings_source settings_legacy
+  local reviewed_target
   local +x password
   local -a identity_args=() nix_files=() identity_summary=()
+  local -a desktop_modules=(core/desktops/kde.nix core/desktops/gnome.nix core/desktops/cosmic.nix)
 
   ui_section_title=''
   ui_progress 'Verificando pré-requisitos'
@@ -1573,6 +1559,13 @@ install_configuration() {
     fail_command "$?" "A validação dos arquivos Nix falhou."
   }
   ui_success 'Arquivos Nix'
+  [[ ! -e $tree/.noir-desktop-sha256 ]] || die 'O registro dos módulos gráficos é reservado à publicação.'
+  (cd -- "$tree" && sha256sum -- "${desktop_modules[@]}" > .noir-desktop-sha256) ||
+    die 'Falha ao registrar os módulos gráficos.'
+  reviewed_target=$(publication_revision "$destination") ||
+    die "Não foi possível conferir a implantação em $destination."
+  [[ ${reviewed_target%%|*} == "$expected" ]] ||
+    die "O destino $destination mudou durante a preparação."
 
   read_deployed_desktop "$tree" "$destination"
   ui_progress 'Preparando configuração local'
@@ -1618,9 +1611,14 @@ install_configuration() {
   elif [[ $desktop_source == "$destination/settings.json" || $requested != absent ]]; then
     require_desktop_choice "$deployed_desktop" "$requested"
   fi
+  settings_legacy=$(settings_eval "$tree" "$settings_source" --argstr attr hasLegacy) ||
+    fail_command "$?" "Revise as preferências em $settings_source."
   if [[ $requested == absent ]]; then
     settings_eval "$tree" "$settings_source" --argstr field desktop --argstr value "$deployed_desktop" \
       > "$tree/settings.json"
+    printf '\n' >> "$tree/settings.json"
+  elif [[ $settings_legacy == true ]]; then
+    settings_eval "$tree" "$settings_source" --argstr attr choices > "$tree/settings.json"
     printf '\n' >> "$tree/settings.json"
   else
     cp -- "$settings_source" "$tree/settings.json"
@@ -1650,6 +1648,10 @@ install_configuration() {
     ui_review 'Preferências para publicação' show_file_diff settings.json \
       "$prepared/settings.json" "$tree/settings.json" || cancel "$?" 'Publicação cancelada.'
   fi
+  if [[ $expected != absent ]]; then
+    ui_review 'Revisar módulos gráficos implantados' review_desktop_modules \
+      "$destination" "$tree" "${desktop_modules[@]}" || cancel "$?" 'Publicação cancelada.'
+  fi
   ui_section 'Publicação'
   ui_confirm 'Publicar a configuração revisada?' || cancel "$?" 'Publicação cancelada.'
   if [[ -n $ui_dialog && $destination == "$default_destination" ]]; then
@@ -1665,7 +1667,7 @@ install_configuration() {
     new_local=$(mktemp -- "$checkout/config/.local.nix.XXXXXXXX")
     cat -- "$tree/config/local.nix" > "$new_local"
   fi
-  if [[ $requested == absent ]]; then
+  if [[ $requested == absent || $settings_legacy == true ]]; then
     new_choices=$(mktemp -- "$checkout/.settings.XXXXXXXX")
     cat -- "$tree/settings.json" > "$new_choices"
     if [[ $choices_revision != absent ]]; then
@@ -1684,21 +1686,21 @@ install_configuration() {
       publication_revision move_publication finish_publication publish)
     if [[ -n $ui_dialog ]]; then
       publish_dialog "$prepared/deployment.tar" "$root_script" "$destination" "$expected" "$published_revision" \
-        "$machine_revision" "$machine_digest" "$desktop_source" "$desktop_revision" || status=$?
+        "$machine_revision" "$machine_digest" "$desktop_source" "$desktop_revision" "$reviewed_target" || status=$?
       unset -v password
       if [[ $shell_options == *a* ]]; then set -a; fi
       if [[ $shell_options == *x* ]]; then set -x; fi
     else
       root_script+=$'\npublish "$@"'
       sudo -- /run/current-system/sw/bin/bash -p -c "$root_script" -- "$destination" "$expected" "$published_revision" \
-        "$machine_revision" "$machine_digest" "$desktop_source" "$desktop_revision" \
+        "$machine_revision" "$machine_digest" "$desktop_source" "$desktop_revision" "$reviewed_target" \
         < "$prepared/deployment.tar" || status=$?
     fi
   else
     # Colete o status sem suprimir o errexit do publicador.
     set +e
     publish "$destination" "$expected" "$published_revision" "$machine_revision" "$machine_digest" \
-      "$desktop_source" "$desktop_revision" < "$prepared/deployment.tar"
+      "$desktop_source" "$desktop_revision" "$reviewed_target" < "$prepared/deployment.tar"
     status=$?
     set -e
   fi
@@ -1722,7 +1724,7 @@ install_configuration() {
          mv -fT -- "$new_choices" "$checkout/settings.json"; then
       :
     else
-      settings_sync_warning="Publicação concluída. Se $checkout/settings.json estiver ausente, copie $destination/settings.json. Se já existir, copie apenas a chave desktop do arquivo publicado e preserve as demais chaves."
+      settings_sync_warning="Publicação concluída. Se $checkout/settings.json estiver ausente, copie $destination/settings.json. Se já existir, compare com a cópia publicada e preserve as edições locais."
       ui_warning "$settings_sync_warning"
     fi
   fi

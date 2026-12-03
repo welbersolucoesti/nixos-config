@@ -56,18 +56,20 @@ O NixOS tem partes imutáveis no Store e partes graváveis, como o diretório pe
 
 ## O que o Noir acrescenta
 
+O Noir administra aplicativos, serviços e a integração da estação com o NixOS. Os ambientes gráficos partem das definições do Nixpkgs. O proprietário escolhe aparência, atalhos, aplicativos padrão e demais preferências na própria sessão.
+
 O Noir reúne aplicativos, serviços e perfis para KDE Plasma, GNOME e COSMIC com imports explícitos. Separa a identidade em `config/local.nix`, as preferências em `settings.json` e os módulos versionados no Git. O configurador prepara uma cópia revisável desses arquivos para publicação. A [arquitetura](architecture.md) mostra onde cada decisão entra no fluxo.
 
 No fluxo oficial, a configuração da máquina importa `noir.nix` da árvore publicada. A máquina continua responsável por iniciar com o hardware, a conta e a rede corretos. O Noir acrescenta aplicativos e serviços e aplica a escolha entre KDE Plasma, GNOME, COSMIC e **Sem interface gráfica (TTY)**. Essa separação permite manter a configuração específica da máquina fora do repositório compartilhado.
 
-O projeto usa módulos tradicionais do NixOS, com Nixpkgs selecionado pelo ambiente ou explicitamente no rebuild. Isso aproveita a configuração tradicional da máquina, mas exige que o operador saiba qual revisão está usando. Flakes oferecem uma forma de declarar entradas e registrar suas revisões em um arquivo de lock. Home Manager oferece módulos para declarar configurações de usuário. No Noir, configurações da sessão são tratadas pelos aplicativos e pelos módulos do projeto. A cobertura declarativa das preferências varia por aplicativo e perfil.
+O projeto usa módulos tradicionais do NixOS, com Nixpkgs selecionado pelo ambiente ou explicitamente no rebuild. Isso exige que o operador saiba qual revisão está usando. Flakes oferecem uma forma de declarar entradas e registrar suas revisões em um arquivo de lock. Home Manager oferece módulos para declarar configurações de usuário.
 
 | Atualização | O que muda |
 | --- | --- |
 | **Repositório Noir** | Módulos, lista de aplicativos, configurador e recursos versionados. O Noir busca a revisão no Git e revisa a publicação. |
 | **Nixpkgs** | Receitas, versões de pacotes e opções de módulos disponíveis à avaliação. A instalação pode selecioná-lo via canal ou `NIX_PATH`. Atualizar o checkout do Noir não atualiza esse conjunto. |
 
-O mesmo commit do Noir pode produzir resultados diferentes com outra revisão de Nixpkgs, outra arquitetura ou entradas locais diferentes. O pacote opcional do Codex CLI fixa uma revisão própria e seu hash. Isso não fixa as entradas do sistema inteiro nem garante que caches, imagens e demais insumos continuem disponíveis. [Referência oficial sobre fixação do Nixpkgs](https://nix.dev/reference/pinning-nixpkgs)
+O mesmo commit do Noir pode produzir resultados diferentes com outra revisão de Nixpkgs, outra arquitetura ou entradas locais diferentes. O projeto usa o Nixpkgs da máquina. Pacotes e módulos resolvidos desse modo são dependências cuja revisão o repositório do Noir deixa a cargo da instalação. [Referência oficial sobre fixação do Nixpkgs](https://nix.dev/reference/pinning-nixpkgs)
 
 Por exemplo, manter a revisão do Noir e trocar o Nixpkgs pode mudar a versão resolvida de htop ou a disponibilidade de uma opção gráfica. Em uma comparação entre máquinas, registre a revisão do Noir, a origem do Nixpkgs, a plataforma e as escolhas publicadas relevantes.
 

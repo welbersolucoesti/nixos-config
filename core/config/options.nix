@@ -28,10 +28,6 @@ in
 
   config.assertions = [
     {
-      assertion = username != null || !(config.personalConfig.cron.enable || config.personalConfig.virtualization.enable);
-      message = "Defina personalConfig.username para habilitar o agendamento ou a virtualização.";
-    }
-    {
       assertion = username == null || (config.users.users.${username}.isNormalUser or false);
       message = "personalConfig.username deve indicar uma conta normal existente em users.users na configuração da máquina.";
     }

@@ -9,10 +9,11 @@ No Dialog, use **Registros** na tela de resultado. Os rebuilds também gravam a 
 | Sintoma | Primeiro ponto a conferir |
 | --- | --- |
 | O Noir não abre em Dialog | Confirme que o terminal está em modo interativo e tem espaço suficiente. Use `./noir --plain` conforme [Obter e abrir o Noir](installation.md#obter-e-abrir-o-noir). |
-| O atalho ou a entrada de menu do Noir não abre | Confirme se `~/nixos-config/noir` existe e é executável. Para um checkout em outro local, abra `./noir` nesse diretório. |
+| O comando `noir` não abre | Confirme se `~/nixos-config/noir` existe e é executável. Para um checkout em outro local, abra `./noir` nesse diretório. |
 | O checkout está sujo, adiantado ou divergente | Confira o [estado do Git](#estado-do-git) e a [sincronização do fork](customization.md#remoto-e-sincronização-do-fork). |
 | O bloco de imports foi rejeitado | Compare a configuração da máquina com o [bloco reconhecido](installation.md#preparar-a-configuração-da-máquina). |
 | Há erro de leitura de `config/local.nix` | Confira as [permissões da implantação](#permissões-da-implantação). |
+| Um módulo gráfico publicado foi editado localmente | Revise as diferenças exibidas antes da publicação. Para recuperar a edição após uma troca, consulte a árvore anterior em `.previous`. |
 | A publicação falhou ou há `.nixos-config.*` pendente | Examine [Backups e reversão da publicação](#backups-e-reversão-da-publicação). |
 | O desktop está ausente ou diverge | Consulte [Escolha gráfica ausente ou divergente](#escolha-gráfica-ausente-ou-divergente). |
 | A publicação terminou e há uma etapa local pendente | Confira [Preferências locais](#preferências-locais-após-publicação) ou [Identidade Git](#identidade-git-após-publicação), conforme o resumo. |
@@ -60,7 +61,7 @@ Se a implantação existe e nenhuma cópia confiável registra uma escolha supor
 
 ## Preferências locais após publicação
 
-Uma falha ao gravar o checkout depois da publicação preserva a escolha da implantação. Se o checkout estiver sem `settings.json`, copie o JSON publicado para o checkout. Se o arquivo já existir, copie apenas o valor de `desktop`, preservando as demais chaves. Confira a igualdade dos valores, inclusive quando a escolha for `null`, antes de retomar o fluxo.
+Uma falha ao gravar o checkout depois da publicação preserva a escolha da implantação. Se o checkout estiver sem `settings.json`, copie o JSON publicado para o checkout. Se o arquivo já existir, compare os dois arquivos e restaure a partir da implantação apenas o valor de `desktop`, preservando as demais edições locais. Para normalizar as preferências legadas, use o [editor de tema](configuration.md#preferências). Confira a igualdade dos valores, inclusive quando a escolha for `null`, antes de retomar o fluxo.
 
 ## Identidade Git após publicação
 

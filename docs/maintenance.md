@@ -6,12 +6,13 @@ Atualizar o Noir altera os módulos e recursos do repositório. Atualizar o Nixp
 
 ## Atualização e publicação
 
-Execute `./noir` pela conta normal e selecione **Instalar ou atualizar**. Use **Editar preferências** no Dialog antes de iniciar se houver mudanças locais a publicar.
+Execute `./noir` pela conta normal e selecione **Instalar ou atualizar**. Use **Editar tema Zsh** antes de iniciar se houver uma mudança de tema a publicar.
 
 1. Autorize a consulta ao remoto configurado. O Noir busca os commits e apresenta as diferenças. Se houver um avanço possível, confirme o fast-forward para o commit apresentado. Mudanças locais não commitadas, commits somente locais e branches divergentes bloqueiam a publicação.
 2. Revise a preparação. A árvore candidata vem da revisão sincronizada do Git, incluindo `applications.nix`. A identidade vem da implantação existente. O Noir prepara `settings.json` separadamente e confere a escolha gráfica contra a autoridade publicada. A preparação verifica a sintaxe dos módulos e as preferências. A avaliação completa da máquina ocorre no dry-build.
-3. Confirme a publicação. No destino oficial, a operação protegida usa `sudo`. No Dialog, o campo oculto é exibido após a confirmação e a senha só é enviada quando o `sudo` solicita autenticação. No modo texto, a autenticação ocorre no terminal.
-4. Se houver troca da árvore implantada, a anterior passa a ser `/etc/nixos/nixos-config.previous`. Quando o Noir inclui o import, também guarda o `configuration.nix` original no caminho informado no resultado. Consulte [Backups e reversão da publicação](recovery.md#backups-e-reversão-da-publicação).
+3. Revise as diferenças dos módulos gráficos implantados. A confirmação autoriza a substituição pela revisão candidata. Para preservar suas mudanças, guarde-as ou cancele a publicação. Se a árvore mudar depois da revisão, o Noir interrompe a operação.
+4. Confirme a publicação. No destino oficial, a operação protegida usa `sudo`. No Dialog, o campo oculto é exibido após a confirmação e a senha só é enviada quando o `sudo` solicita autenticação. No modo texto, a autenticação ocorre no terminal.
+5. Se houver troca da árvore implantada, a anterior passa a ser `/etc/nixos/nixos-config.previous`. Quando o Noir inclui o import, também guarda o `configuration.nix` original no caminho informado no resultado. Consulte [Backups e reversão da publicação](recovery.md#backups-e-reversão-da-publicação).
 
 ## Validação e ativação
 
@@ -30,6 +31,16 @@ O resultado de um dry-build pode listar saídas que seriam construídas ou baixa
 Somente o proprietário confirma **Aplicar configuração agora?**. O fluxo exige terminal interativo e executa um novo dry-build antes de pedir confirmação, inclusive após uma validação avulsa. O Dialog solicita a senha sob demanda. No modo texto, o `sudo` autentica no terminal.
 
 O `switch` pode reiniciar o gerenciador de login e derrubar a sessão gráfica. A operação atual depende do terminal que a iniciou. Quando houver possibilidade de interrupção da sessão gráfica, o proprietário pode iniciar o Noir em um [TTY](installation.md#acessar-um-tty). Em caso de interrupção, confira o [registro e o estado do sistema](recovery.md#ativação-interrompida) antes de repetir a operação.
+
+## Aplicar uma edição local
+
+Depois de [editar o módulo gráfico publicado](customization.md#editar-o-módulo-gráfico-publicado) e validar a configuração, o proprietário pode aplicar diretamente a partir de um terminal ou TTY.
+
+```bash
+sudo nixos-rebuild switch --no-flake -I nixos-config=/etc/nixos/configuration.nix
+```
+
+O comando segue o import da árvore protegida. Ele dispensa nova publicação, commit, push e sincronização Git. A execução direta fica a cargo do proprietário e deve ocorrer com o Noir fechado para evitar concorrência com a publicação. Para usar a trava e a confirmação do Noir, escolha **Gerenciar sistema → Aplicar configuração (switch)** com o valor de `desktop` correspondente no checkout.
 
 ## Atualizar o Nixpkgs
 

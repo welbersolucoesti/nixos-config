@@ -22,7 +22,7 @@ let
   '';
 in
 {
-  # Os recursos do shell ficam disponíveis mesmo com o tema opcional desativado.
+  # Os recursos do shell ficam disponíveis mesmo com o tema desativado.
   programs.zsh = {
     enable = true;
     enableCompletion = true;
@@ -32,6 +32,10 @@ in
     ohMyZsh = {
       enable = true;
       plugins = [ "git" "sudo" ];
+      theme =
+        if config.personalConfig.zsh.theme == null
+        then ""
+        else config.personalConfig.zsh.theme;
     };
   };
 

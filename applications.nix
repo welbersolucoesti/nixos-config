@@ -2,7 +2,6 @@
 
 {
   imports = [
-    ./core/applications/firefox.nix
     ./core/applications/temurin.nix
     ./core/applications/onlyoffice.nix
     ./core/applications/postman.nix
@@ -12,7 +11,11 @@
     ./core/applications/bitwarden.nix
     ./core/applications/chrome.nix
     ./core/applications/zsh.nix
-    ./core/applications/terminal.nix
+    ./core/applications/distrobox.nix
+    ./core/applications/distroshelf.nix
+    ./core/applications/podman-desktop.nix
+    ./core/applications/virt-manager.nix
+    ./core/applications/virt-viewer.nix
     ./core/applications/vim.nix
   ];
 
@@ -25,5 +28,6 @@
     inkscape
     gimp
     fastfetch
+    numlockx
   ];
 }

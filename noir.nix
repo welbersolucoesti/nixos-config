@@ -19,10 +19,8 @@ in
     ./core/services/postgresql.nix
     ./core/applications/noir.nix
     ./core/system/fonts.nix
-    ./core/optional/cron.nix
-    ./core/optional/virtualization.nix
-    ./core/optional/codex.nix
-    ./core/optional/zsh-theme.nix
+    ./core/services/podman.nix
+    ./core/services/libvirtd.nix
     ./core/desktops/selection.nix
     ./core/desktops/kde.nix
     ./core/desktops/gnome.nix

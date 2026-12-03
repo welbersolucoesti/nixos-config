@@ -24,10 +24,10 @@ O Noir usa o sistema tradicional de módulos do NixOS e o Nixpkgs da máquina, s
 └── nixos-config/noir.nix (árvore publicada)
     ├── config/local.nix → identidade
     ├── settings.json → preferences.nix → settings.nix → personalConfig
-    └── applications.nix, serviços, opcionais e perfis → configuração do NixOS
+    └── applications.nix, serviços e perfis → configuração do NixOS
 ```
 
-Os perfis e opcionais consultam `personalConfig` para decidir quais definições aplicar. O editor usa o mesmo esquema de preferências por meio de `edit-settings.nix`. Isso permite revisar o JSON candidato antes de gravá-lo e reaproveitar as mesmas regras na avaliação do sistema.
+Cada perfil consulta `personalConfig.desktop` para habilitar seu módulo nativo. Os aplicativos de virtualização são importados em `applications.nix` e os serviços em `noir.nix`. O editor usa o mesmo esquema de preferências por meio de `edit-settings.nix`. Isso permite revisar o JSON candidato antes de gravá-lo e reaproveitar as mesmas regras na avaliação do sistema.
 
 ### Publicação
 
@@ -36,14 +36,14 @@ Branch e upstream consultado → fast-forward revisado, quando necessário
                               → arquivos regulares da revisão Git
 Arquivos locais e implantação → identidade e preferências preparadas
                                 ↓
-                 Árvore candidata + revisão do import
+                 Árvore candidata + revisão do import e dos módulos gráficos
                                 ↓
              Confirmação → troca protegida → implantação e backups
                                 ↓
                  Sincronização local e Git global inicial
 ```
 
-O candidato passa por checagens de sintaxe e validação de preferências. No destino oficial, o Noir avalia a compatibilidade gráfica combinando os módulos da máquina com a árvore preparada. A publicação oficial revalida o estado revisado antes das trocas. O resultado da troca e as etapas posteriores no checkout têm estados separados. Uma falha local posterior não desfaz a publicação nem a escolha gráfica consolidada.
+O candidato passa por checagens de sintaxe e validação de preferências. No destino oficial, o Noir avalia a compatibilidade gráfica combinando os módulos da máquina com a árvore preparada. A publicação revalida a revisão da árvore implantada sob a trava antes das trocas. A árvore inclui as somas dos três módulos gráficos da revisão publicada para identificar edições locais na atualização seguinte. O resultado da troca e as etapas posteriores no checkout têm estados separados. Uma falha local posterior não desfaz a publicação nem a escolha gráfica consolidada.
 
 ### Aplicação do sistema
 
@@ -59,7 +59,7 @@ Máquina + árvore publicada + Nixpkgs
  Construção ou reutilização no Store → ativação do sistema
 ```
 
-O rebuild usa a configuração publicada. Somente a verificação da escolha gráfica consulta o JSON do checkout nesse fluxo. O dry-build pode ser executado separadamente. A etapa de switch mantém vínculo com o terminal que a iniciou. Consulte [manutenção](maintenance.md#validação-e-ativação) para o procedimento e [recuperação](recovery.md#ativação-interrompida) para distinguir perfil de sistema, sistema em execução e entrada de boot após uma interrupção.
+O rebuild usa a configuração publicada. Somente a verificação da escolha gráfica consulta o JSON do checkout no fluxo do Noir. O rebuild direto do proprietário avalia a mesma árvore pelo import de `/etc/nixos/configuration.nix` e dispensa a sincronização Git. O dry-build pode ser executado separadamente. A etapa de switch mantém vínculo com o terminal que a iniciou. Consulte [manutenção](maintenance.md#validação-e-ativação) para o procedimento e [recuperação](recovery.md#ativação-interrompida) para distinguir perfil de sistema, sistema em execução e entrada de boot após uma interrupção.
 
 ## Estrutura do repositório
 
@@ -72,18 +72,17 @@ O rebuild usa a configuração publicada. Somente a verificação da escolha gr�
 | [`core/install.sh`](../core/install.sh) | Pré-requisitos, sincronização Git, configuração local, validações, integração, publicação protegida, backups e rebuild. |
 | [`core/lib/`](../core/lib/) | Interface comum e modo texto em `ui.sh`, widgets em `ui-dialog.sh` e tema em `noir.dialogrc`. |
 | [`core/config/`](../core/config/) | Declaração da identidade, leitura das preferências e adaptação para o NixOS e o editor. |
-| [`core/applications/`](../core/applications/) | Módulos de aplicativos, terminais e lançadores do Noir. |
-| [`core/services/`](../core/services/) | Serviços comuns e serviços de libvirt e Podman, condicionados à virtualização. |
+| [`core/applications/`](../core/applications/) | Módulos de aplicativos e clientes de virtualização. |
+| [`core/services/`](../core/services/) | Serviços comuns, incluindo libvirt e Podman. |
 | [`core/system/`](../core/system/) | Política de pacotes, fontes, ZRAM e manutenção do Nix. |
-| [`core/optional/`](../core/optional/) | Agendamento, composição do conjunto de virtualização, pacote do Codex CLI e adaptação do tema Zsh. |
-| [`core/desktops/`](../core/desktops/) | Perfis KDE Plasma, GNOME e COSMIC, seus recursos auxiliares e a [validação central de sessões e gerenciadores de login](../core/desktops/selection.nix). |
-| [`core/wallpapers/`](../core/wallpapers/) | Imagens disponíveis para a preferência declarativa de wallpaper. |
+| [`core/desktops/`](../core/desktops/) | Perfis KDE Plasma, GNOME e COSMIC, suas integrações funcionais e a [validação central de sessões e gerenciadores de login](../core/desktops/selection.nix). |
+| [`core/wallpapers/`](../core/wallpapers/) | Imagens para seleção manual pela interface gráfica. |
 
 ## Fluxo de preferências
 
 1. [`options.nix`](../core/config/options.nix) declara a identidade. A preparação valida `config/local.nix` e a configuração completa verifica se a conta é uma usuária normal do sistema.
 2. [`preferences.nix`](../core/config/preferences.nix) lê o objeto JSON, declara tipos e padrões e preserva a distinção entre escolhas gravadas e valores efetivos. A consulta isolada da autoridade gráfica avalia a chave `desktop` sem depender das outras preferências.
-3. [`settings.nix`](../core/config/settings.nix) expõe os valores efetivos como opções internas de leitura no NixOS. A imagem selecionada é incorporada ao Nix Store.
+3. [`settings.nix`](../core/config/settings.nix) expõe os valores efetivos como opções internas de leitura no NixOS. A leitura aceita os campos legados conhecidos para permitir a transição. A próxima publicação grava o esquema atual.
 4. [`edit-settings.nix`](../core/config/edit-settings.nix) atende às consultas do configurador e gera o JSON candidato. O Bash apresenta a revisão e controla a gravação.
 
 ## Fronteiras da publicação
